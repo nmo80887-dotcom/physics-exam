@@ -1,0 +1,515 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Exam | Baccalaureate</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1020;color:#f4f6ff;
+ font-family:Arial,sans-serif;padding:18px;
+}
+.container{max-width:700px;margin:25px auto}
+.card{
+ background:#151d32;border:1px solid #293653;
+ padding:25px;border-radius:18px;margin-bottom:18px;
+}
+h1{text-align:center;color:#70d6ff;font-size:28px}
+h2{font-size:21px}
+.sub{text-align:center;color:#aab7d1}
+input{
+ width:100%;padding:14px;margin:9px 0;
+ border-radius:9px;border:1px solid #354361;
+ background:#0c1427;color:white;font-size:16px;
+}
+button{
+ border:0;border-radius:9px;padding:13px 19px;
+ background:#279bd2;color:white;font-weight:bold;
+ font-size:15px;cursor:pointer;
+}
+button:disabled{opacity:.4}
+button.secondary{background:#34415d}
+button.danger{background:#bd4655}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.progress{height:7px;background:#293653;border-radius:8px;margin:15px 0}
+.bar{height:7px;background:#40c5f0;border-radius:8px;width:0}
+.option{
+ display:block;padding:14px;margin:10px 0;
+ border:1px solid #354361;border-radius:10px;
+ cursor:pointer;background:#101a30;
+}
+.option:has(input:checked){
+ border-color:#40c5f0;background:#15334a;
+}
+.option input{width:auto;margin-right:9px}
+.small{color:#aab7d1;font-size:13px}
+.number-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:15px}
+.number-grid button{padding:10px;background:#34415d}
+.number-grid button.answered{background:#167a79}
+.number-grid button.current{outline:2px solid #70d6ff}
+.hidden{display:none!important}
+#timer{color:#ffd166;font-weight:bold;font-size:19px}
+.result{text-align:center;font-size:25px;color:#70d6ff}
+footer{text-align:center;color:#8795b0;font-size:12px;margin:25px}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<section id="start" class="card">
+<h1>PHYSICS EXAM</h1>
+<p class="sub">SECOND YEAR BACCALAUREATE</p>
+<p class="sub">First 5 Lessons | 30 Questions</p>
+
+<hr style="border-color:#293653">
+
+<h2>Student Information</h2>
+<input id="studentName" placeholder="Full Name" autocomplete="name">
+<input id="studentPhone" type="tel" placeholder="Phone Number" autocomplete="tel">
+
+<p class="small">Time allowed: 45 minutes</p>
+<p class="small">Choose one correct answer for each question.</p>
+
+<button style="width:100%;margin-top:15px" onclick="startExam()">
+START EXAM
+</button>
+</section>
+
+<section id="exam" class="hidden">
+<div class="card">
+<div class="row">
+<span id="questionNumber">Question 1 / 30</span>
+<span id="timer">45:00</span>
+</div>
+<div class="progress"><div id="progressBar" class="bar"></div></div>
+<div class="row">
+<span id="lesson" class="small"></span>
+<span id="difficulty" class="small"></span>
+</div>
+</div>
+
+<div class="card">
+<h2 id="questionText"></h2>
+<div id="options"></div>
+</div>
+
+<div class="card">
+<div class="row">
+<button class="secondary" onclick="previousQuestion()">PREVIOUS</button>
+<button onclick="nextQuestion()">NEXT</button>
+</div>
+<div class="number-grid" id="numberGrid"></div>
+</div>
+
+<div class="card">
+<p class="small">Make sure you have reviewed your answers before submitting.</p>
+<button class="danger" style="width:100%" onclick="confirmSubmit()">
+SUBMIT EXAM
+</button>
+</div>
+</section>
+
+<section id="result" class="hidden">
+<div class="card">
+<h1>EXAM COMPLETED</h1>
+<p class="result" id="score"></p>
+<p class="sub" id="percentage"></p>
+<p id="studentResult" style="text-align:center"></p>
+<hr style="border-color:#293653">
+<p id="emailStatus" class="sub">Preparing result...</p>
+<button style="width:100%" onclick="location.reload()">BACK</button>
+</div>
+</section>
+
+</div>
+<footer>PHYSICS EXAM | BACCALAUREATE</footer>
+
+<script>
+// ================= QUESTIONS =================
+
+const questions = [
+
+{
+lesson:"Lesson 1 - Velocity Vectors",
+level:"Easy",
+q:"Which of the following quantities is a vector?",
+o:["Distance","Speed","Velocity","Time"],
+a:2
+},
+{
+lesson:"Lesson 1 - Relative Velocity",
+level:"Medium",
+q:"Two cars move in the same direction at 20 m/s and 12 m/s. What is the relative velocity of the faster car with respect to the slower one?",
+o:["32 m/s","8 m/s","12 m/s","20 m/s"],
+a:1
+},
+{
+lesson:"Lesson 1 - Relative Velocity",
+level:"Hard",
+q:"Two objects move at right angles to each other with velocities 3 m/s and 4 m/s. What is the magnitude of their relative velocity?",
+o:["1 m/s","5 m/s","7 m/s","12 m/s"],
+a:1
+},
+
+{
+lesson:"Lesson 2 - Horizontal Projectile",
+level:"Easy",
+q:"A projectile is launched horizontally. What is its initial vertical velocity?",
+o:["Equal to g","Zero","Equal to its horizontal velocity","Increasing"],
+a:1
+},
+{
+lesson:"Lesson 2 - Horizontal Projectile",
+level:"Medium",
+q:"A ball is projected horizontally from a height of 20 m. Taking g = 10 m/s², how long does it take to reach the ground?",
+o:["1 s","2 s","3 s","4 s"],
+a:1
+},
+{
+lesson:"Lesson 2 - Horizontal Projectile",
+level:"Hard",
+q:"A projectile is launched horizontally at 15 m/s from a height of 20 m. Taking g = 10 m/s², what is its horizontal range?",
+o:["15 m","20 m","30 m","45 m"],
+a:2
+},
+
+{
+lesson:"Lesson 3 - Angled Projectile",
+level:"Easy",
+q:"At the highest point of projectile motion, the vertical component of velocity is:",
+o:["Maximum","Zero","Equal to g","Constant and non-zero"],
+a:1
+},
+{
+lesson:"Lesson 3 - Angled Projectile",
+level:"Medium",
+q:"A projectile is launched at 20 m/s at an angle of 30° above the horizontal. What is its initial vertical velocity? (sin 30° = 0.5)",
+o:["5 m/s","10 m/s","17.3 m/s","20 m/s"],
+a:1
+},
+{
+lesson:"Lesson 3 - Angled Projectile",
+level:"Hard",
+q:"A projectile is launched at 20 m/s at 30° above the horizontal. Taking g = 10 m/s², what is its maximum height?",
+o:["2.5 m","5 m","10 m","20 m"],
+a:1
+},
+
+{
+lesson:"Lesson 4 - Moment of Force",
+level:"Easy",
+q:"The moment of a force is the turning effect of a force about:",
+o:["A point or axis","A moving object only","The centre of mass only","The direction of motion"],
+a:0
+},
+{
+lesson:"Lesson 4 - Moment of Force",
+level:"Medium",
+q:"A force of 10 N acts perpendicular to a lever at a distance of 0.5 m from the pivot. What is its moment?",
+o:["2 N m","5 N m","10 N m","20 N m"],
+a:1
+},
+{
+lesson:"Lesson 4 - Moment of Force",
+level:"Hard",
+q:"A force acts along a line passing through the pivot. What is the moment of this force about the pivot?",
+o:["Maximum","Zero","Equal to the force","Always negative"],
+a:1
+},
+
+{
+lesson:"Lesson 5 - Equilibrium",
+level:"Easy",
+q:"For a body to be in translational equilibrium, the resultant force must be:",
+o:["Maximum","Zero","Constant and positive","Equal to its weight"],
+a:1
+},
+{
+lesson:"Lesson 5 - Equilibrium",
+level:"Medium",
+q:"A body is in complete mechanical equilibrium when:",
+o:["Only the resultant force is zero","Only the resultant moment is zero","Both resultant force and resultant moment are zero","Its velocity must be increasing"],
+a:2
+},
+{
+lesson:"Lesson 5 - Equilibrium",
+level:"Hard",
+q:"A 10 N force acts 2 m to the left of a pivot. What force acting 4 m to the right will balance its moment?",
+o:["2.5 N","5 N","10 N","20 N"],
+a:1
+},
+
+{
+lesson:"Lesson 1 - Velocity Vectors",
+level:"Easy",
+q:"The SI unit of velocity is:",
+o:["m","m/s","m/s²","N"],
+a:1
+},
+{
+lesson:"Lesson 1 - Relative Velocity",
+level:"Medium",
+q:"Two cars move in opposite directions at 10 m/s and 15 m/s. What is their relative speed?",
+o:["5 m/s","10 m/s","15 m/s","25 m/s"],
+a:3
+},
+{
+lesson:"Lesson 1 - Velocity Vectors",
+level:"Hard",
+q:"A person walks 3 m east and then 4 m north. What is the magnitude of the displacement?",
+o:["1 m","5 m","7 m","12 m"],
+a:1
+},
+
+{
+lesson:"Lesson 2 - Horizontal Projectile",
+level:"Easy",
+q:"During ideal horizontal projectile motion, the horizontal acceleration is:",
+o:["Zero","g","2g","Increasing"],
+a:0
+},
+{
+lesson:"Lesson 2 - Horizontal Projectile",
+level:"Medium",
+q:"A ball is projected horizontally at 8 m/s and remains in the air for 3 seconds. What is its horizontal displacement?",
+o:["8 m","11 m","24 m","32 m"],
+a:2
+},
+{
+lesson:"Lesson 2 - Horizontal Projectile",
+level:"Hard",
+q:"Two projectiles are launched horizontally from the same height. One has twice the horizontal speed of the other. Neglecting air resistance, their times of flight are:",
+o:["In a ratio 1:2","In a ratio 2:1","Equal","In a ratio 1:4"],
+a:2
+},
+
+{
+lesson:"Lesson 3 - Angled Projectile",
+level:"Easy",
+q:"The horizontal component of velocity in ideal projectile motion is:",
+o:["Constant","Always zero","Increasing","Decreasing"],
+a:0
+},
+{
+lesson:"Lesson 3 - Angled Projectile",
+level:"Medium",
+q:"A projectile is launched at 20 m/s at 30° above the horizontal. What is its time of flight? Take g = 10 m/s².",
+o:["1 s","2 s","3 s","4 s"],
+a:1
+},
+{
+lesson:"Lesson 3 - Angled Projectile",
+level:"Hard",
+q:"For a projectile launched and landing at the same level, which pair of launch angles gives the same range at the same speed?",
+o:["30° and 60°","30° and 30°","45° and 60°","60° and 90°"],
+a:0
+},
+
+{
+lesson:"Lesson 4 - Moment of Force",
+level:"Easy",
+q:"The SI unit of moment of force is:",
+o:["N","J/s","N m","kg m/s"],
+a:2
+},
+{
+lesson:"Lesson 4 - Moment of Force",
+level:"Medium",
+q:"The moment of a force depends on the force and:",
+o:["The perpendicular distance from the pivot","The mass only","The time only","The speed only"],
+a:0
+},
+{
+lesson:"Lesson 4 - Moment of Force",
+level:"Hard",
+q:"A 20 N force acts at a perpendicular distance of 0.3 m from a pivot. What is its moment?",
+o:["3 N m","6 N m","20 N m","60 N m"],
+a:1
+},
+
+{
+lesson:"Lesson 5 - Equilibrium",
+level:"Easy",
+q:"The principle of moments states that, for rotational equilibrium:",
+o:["Clockwise moments equal anticlockwise moments","All forces must be equal","Mass must be zero","Velocity must be constant"],
+a:0
+},
+{
+lesson:"Lesson 5 - Equilibrium",
+level:"Medium",
+q:"A body has a clockwise moment of 12 N m. What must the anticlockwise moment be for rotational equilibrium?",
+o:["0 N m","6 N m","12 N m","24 N m"],
+a:2
+},
+{
+lesson:"Lesson 5 - Equilibrium",
+level:"Hard",
+q:"A 6 N force acts 3 m to the left of a pivot. What force acting 2 m to the right produces rotational equilibrium?",
+o:["4 N","6 N","9 N","12 N"],
+a:2
+}
+
+];
+
+// ================= EXAM LOGIC =================
+
+let current=0;
+let answers=new Array(questions.length).fill(null);
+let timeLeft=45*60;
+let timerInterval;
+let student={name:"",phone:""};
+let submitted=false;
+
+function startExam(){
+ const name=document.getElementById("studentName").value.trim();
+ const phone=document.getElementById("studentPhone").value.trim();
+
+ if(!name || !phone){
+  alert("Please enter your name and phone number.");
+  return;
+ }
+ student={name,phone};
+ document.getElementById("start").classList.add("hidden");
+ document.getElementById("exam").classList.remove("hidden");
+ renderQuestion();
+ timerInterval=setInterval(()=>{
+  timeLeft--;
+  updateTimer();
+  if(timeLeft<=0) finishExam();
+ },1000);
+}
+
+function updateTimer(){
+ let m=Math.floor(timeLeft/60);
+ let s=timeLeft%60;
+ document.getElementById("timer").textContent=
+ String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+
+function renderQuestion(){
+ const q=questions[current];
+ document.getElementById("questionNumber").textContent=
+ `Question ${current+1} / ${questions.length}`;
+ document.getElementById("lesson").textContent=q.lesson;
+ document.getElementById("difficulty").textContent=q.level;
+ document.getElementById("questionText").textContent=q.q;
+ document.getElementById("progressBar").style.width=
+ ((current+1)/questions.length*100)+"%";
+
+ const options=document.getElementById("options");
+ options.innerHTML="";
+ q.o.forEach((option,i)=>{
+  const label=document.createElement("label");
+  label.className="option";
+  const radio=document.createElement("input");
+  radio.type="radio";
+  radio.name="answer";
+  radio.checked=answers[current]===i;
+  radio.addEventListener("change",()=>{
+   answers[current]=i;
+   renderGrid();
+  });
+  label.append(radio,document.createTextNode(
+   " "+String.fromCharCode(65+i)+". "+option
+  ));
+  options.appendChild(label);
+ });
+ renderGrid();
+}
+
+function renderGrid(){
+ const grid=document.getElementById("numberGrid");
+ grid.innerHTML="";
+ questions.forEach((q,i)=>{
+  const b=document.createElement("button");
+  b.textContent=i+1;
+  if(answers[i]!==null)b.classList.add("answered");
+  if(i===current)b.classList.add("current");
+  b.onclick=()=>{current=i;renderQuestion()};
+  grid.appendChild(b);
+ });
+}
+
+function nextQuestion(){
+ if(current<questions.length-1){current++;renderQuestion()}
+}
+function previousQuestion(){
+ if(current>0){current--;renderQuestion()}
+}
+
+function confirmSubmit(){
+ const unanswered=answers.filter(a=>a===null).length;
+ if(confirm(`You have ${unanswered} unanswered questions. Submit your exam?`)){
+  finishExam();
+ }
+}
+
+function finishExam(){
+ if(submitted)return;
+ submitted=true;
+ clearInterval(timerInterval);
+
+ let score=0;
+ questions.forEach((q,i)=>{
+  if(answers[i]===q.a)score++;
+ });
+
+ const percent=Math.round(score/questions.length*100);
+ const used=45*60-timeLeft;
+ const duration=Math.floor(used/60)+" min "+(used%60)+" sec";
+
+ document.getElementById("exam").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+ document.getElementById("score").textContent=
+ score+" / "+questions.length;
+ document.getElementById("percentage").textContent=
+ percent+"%";
+ document.getElementById("studentResult").textContent=
+ "Student: "+student.name;
+
+ sendEmail(score,percent,duration);
+}
+
+// ================= EMAILJS =================
+
+// Add your EmailJS details here later.
+
+const EMAILJS_PUBLIC_KEY="YOUR_PUBLIC_KEY";
+const EMAILJS_SERVICE_ID="YOUR_SERVICE_ID";
+const EMAILJS_TEMPLATE_ID="YOUR_TEMPLATE_ID";
+
+function sendEmail(score,percentage,timeTaken){
+ const status=document.getElementById("emailStatus");
+
+ if(EMAILJS_PUBLIC_KEY==="YOUR_PUBLIC_KEY"){
+  status.textContent="EmailJS is not configured yet. Your exam result is displayed above.";
+  return;
+ }
+
+ emailjs.init({publicKey:EMAILJS_PUBLIC_KEY});
+
+ emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{
+  student_name:student.name,
+  student_phone:student.phone,
+  score:score,
+  total:questions.length,
+  percentage:percentage,
+  time_taken:timeTaken,
+  to_email:"nmo80887@gmail.com"
+ }).then(()=>{
+  status.textContent="Result sent successfully!";
+ }).catch((error)=>{
+  console.error(error);
+  status.textContent="Could not send email. Please check the EmailJS settings.";
+ });
+}
+
+</script>
+</body>
+</html>
